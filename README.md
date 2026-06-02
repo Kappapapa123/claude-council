@@ -13,7 +13,7 @@ A Claude Code plugin that consults multiple AI coding agents in parallel and sho
 
 # 2. Configure at least one provider — any of these works:
 export OPENAI_API_KEY="..."         # or GEMINI_API_KEY, XAI_API_KEY, PERPLEXITY_API_KEY
-                                    # OR install the codex / gemini CLIs (uses your existing
+                                    # OR install the codex / cursor / gemini CLIs (uses your existing
                                     # subscription — no API key needed)
 
 # 3. Ask anything
@@ -48,8 +48,8 @@ Inside tmux, results stream into a side pane in real time with vendor-colored ba
 
 ## Features
 
-- Query Gemini, OpenAI (GPT/Codex), Grok, and Perplexity simultaneously
-- Use the `codex` and `gemini` CLIs (subscription auth) when installed — preferred over their API siblings
+- Query Gemini, OpenAI (GPT/Codex), Cursor, Grok, and Perplexity simultaneously
+- Use the `codex`, `cursor`, and `gemini` CLIs (subscription auth) when installed — preferred over their API siblings where applicable
 - Side-by-side comparison of responses with vendor-colored headers
 - Streaming tmux pane that renders responses as they land
 - Specialized roles, debate mode, and agent-enhanced deep analysis for high-stakes decisions
@@ -110,7 +110,7 @@ claude --plugin-dir /path/to/claude-council
 
 | Flag | Description |
 |------|-------------|
-| `--providers=list` | Query specific providers (e.g., `gemini,openai,codex`) |
+| `--providers=list` | Query specific providers (e.g., `gemini,openai,codex,cursor`) |
 | `--roles=list` | Assign roles (e.g., `security,performance` or preset like `balanced`) |
 | `--debate` | Enable two-round debate mode |
 | `--file=path` | Include specific file in context |
@@ -332,10 +332,11 @@ providers:
 
 ### CLI Providers (subscription auth, no API key)
 
-If `codex` or `gemini` CLIs are installed and on `PATH`, they're discovered automatically and **preferred over their API siblings** by default:
+If `codex`, Cursor (`cursor-agent`, `agent`, or their `.ps1` shims), or `gemini` CLIs are installed and on `PATH`, they're discovered automatically. CLIs with API siblings are **preferred over their API siblings** by default:
 
 - `codex` (OpenAI Codex CLI) shadows the `openai` API provider
 - `gemini` (Google Gemini CLI) shadows the `gemini` API provider
+- `cursor` (Cursor CLI) runs as an additional provider in read-only ask mode
 
 CLI providers use your existing CLI subscription — no API key, no per-call cost. To opt back into the API variant for a single call, pass it explicitly: `--providers=openai` or `--providers=gemini`. Listing both API and CLI together (e.g., `--providers=gemini,gemini-cli`) runs them side-by-side for comparison.
 
@@ -343,6 +344,7 @@ Override CLI model selection (defaults mirror what each CLI picks itself):
 
 ```bash
 export CODEX_MODEL="gpt-5-codex"                # default: gpt-5.5
+export CURSOR_MODEL="sonnet-4.5"                # default: Cursor CLI default
 export GEMINI_CLI_MODEL="gemini-3-pro"          # default: gemini-3-flash-preview
 ```
 
@@ -508,7 +510,7 @@ bash scripts/query-council.sh --list-default
 ## Requirements
 
 - `curl` and `jq` for API calls
-- Valid API keys for at least one provider, OR `codex` / `gemini` CLI installed
+- Valid API keys for at least one provider, OR `codex` / Cursor / `gemini` CLI installed
 
 ## Development
 

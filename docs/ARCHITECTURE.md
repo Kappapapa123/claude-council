@@ -27,14 +27,14 @@
                     |     ROUND 1: Query     |
                     +------------------------+
                                 |
-        +-------+-------+-------+-------+-------+-------+
-        |       |       |       |       |       |       |
-        v       v       v       v       v       v       v
-   +--------+ +-----+ +------+ +-----+ +------+ +-----------+
-   | gemini | |open | | grok | |perp | |codex | | gemini-cli|
-   |  .sh   | | .sh | |  .sh | |.sh  | |  .sh | |    .sh    |
-   +--------+ +-----+ +------+ +-----+ +------+ +-----------+
-   (API)      (API)   (API)    (API)   (CLI)    (CLI)
+        +-------+-------+-------+-------+-------+--------+-------+
+        |       |       |       |       |       |        |       |
+        v       v       v       v       v       v        v       v
+   +--------+ +-----+ +------+ +-----+ +------+ +--------+ +-----------+
+   | gemini | |open | | grok | |perp | |codex | | cursor | | gemini-cli|
+   |  .sh   | | .sh | |  .sh | |.sh  | |  .sh | |  .sh   | |    .sh    |
+   +--------+ +-----+ +------+ +-----+ +------+ +--------+ +-----------+
+   (API)      (API)   (API)    (API)   (CLI)    (CLI)     (CLI)
         |               |               |               |
         |    +----------+----------+----------+        |
         +--->|      lib/cache.sh   |<---------+--------+
@@ -128,7 +128,7 @@ Two flavors share the interface:
 
 - **API providers** (`gemini`, `openai`, `grok`, `perplexity`) — gated on
   `{PROVIDER}_API_KEY`, talk to vendor APIs over HTTPS, charge per call.
-- **CLI providers** (`codex`, `gemini-cli`) — gated on the binary being on
+- **CLI providers** (`codex`, `cursor`, `gemini-cli`) — gated on the binary being on
   `PATH`, use the user's existing CLI subscription auth, no per-call cost.
   When both an API and CLI sibling exist (codex+openai, gemini-cli+gemini),
   the orchestrator prefers the CLI by default; explicit `--providers` wins
@@ -137,7 +137,7 @@ Two flavors share the interface:
 Environment-based configuration:
 - `{PROVIDER}_API_KEY` - Required authentication for API providers
 - `{PROVIDER}_MODEL` - Model override (also applies to CLI providers via
-  `CODEX_MODEL` / `GEMINI_CLI_MODEL`)
+  `CODEX_MODEL` / `CURSOR_MODEL` / `GEMINI_CLI_MODEL`)
 - `COUNCIL_MAX_TOKENS` - Response length limit (API providers only)
 - `COUNCIL_DEBUG` - Enable verbose logging
 
@@ -275,6 +275,7 @@ claude-council/
 │   │   ├── grok.sh              # API
 │   │   ├── perplexity.sh        # API
 │   │   ├── codex.sh             # CLI (subscription auth, shadows openai)
+│   │   ├── cursor.sh            # CLI (subscription auth, ask mode)
 │   │   └── gemini-cli.sh        # CLI (subscription auth, shadows gemini)
 │   └── lib/
 │       ├── cache.sh             # Caching utilities
@@ -299,7 +300,7 @@ claude-council/
 │   ├── run_tests.sh             # Test runner
 │   ├── test_helper.bash         # Shared test utilities
 │   ├── cache.bats
-│   ├── cli-providers.bats       # CLI providers (codex, gemini-cli)
+│   ├── cli-providers.bats       # CLI providers (codex, cursor, gemini-cli)
 │   ├── display.bats
 │   ├── keys.bats
 │   ├── roles.bats
@@ -322,6 +323,8 @@ claude-council/
 | `PERPLEXITY_API_KEY` | - | Perplexity API key |
 | `{PROVIDER}_MODEL` | varies | Model override (API providers) |
 | `CODEX_MODEL` | gpt-5.5 | Model passed to `codex exec -m` |
+| `CURSOR_CLI_BIN` | - | Cursor CLI binary override (`cursor-agent`, `agent`, or `.ps1` shims autodetected) |
+| `CURSOR_MODEL` | default | Model passed to Cursor CLI `--model` when set |
 | `GEMINI_CLI_MODEL` | gemini-3-flash-preview | Model passed to `gemini -m` |
 | `COUNCIL_MAX_TOKENS` | 2048 | Max response tokens |
 | `COUNCIL_MAX_RETRIES` | 3 | Retry attempts |

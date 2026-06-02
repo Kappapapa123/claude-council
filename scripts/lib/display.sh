@@ -247,7 +247,7 @@ trap 'rm -rf "$WATCH"' EXIT
 
 # Parallel arrays keyed by index in provider_names. bash 3.2 has no
 # associative arrays; provider_index() does linear lookup and registers
-# new entries on first sight. With <=6 providers, this is effectively free.
+# new entries on first sight. With <=7 providers, this is effectively free.
 provider_names=()
 provider_states=()
 provider_timings=()

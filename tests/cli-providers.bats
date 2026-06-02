@@ -1,5 +1,5 @@
 #!/usr/bin/env bats
-# ABOUTME: Tests for codex/gemini-cli provider integration and CLI-prefers-API policy
+# ABOUTME: Tests for codex/cursor/gemini-cli provider integration and CLI-prefers-API policy
 # ABOUTME: Covers lib/providers.sh discovery + filter, plus query-council.sh wiring
 
 load test_helper
@@ -39,6 +39,13 @@ source_lib_and_call() {
     [[ "$output" == *"codex"* ]]
 }
 
+@test "discover_providers: includes cursor when Cursor CLI is on PATH" {
+    if ! command_exists cursor-agent && ! command_exists agent && ! command_exists cursor-agent.ps1 && ! command_exists agent.ps1; then skip "Cursor CLI not installed"; fi
+    run source_lib_and_call 'discover_providers'
+    [ "$status" -eq 0 ]
+    [[ "$output" == *"cursor"* ]]
+}
+
 @test "discover_providers: includes gemini-cli when gemini binary is on PATH" {
     if ! command_exists gemini; then skip "gemini CLI not installed"; fi
     run source_lib_and_call 'discover_providers'
@@ -57,6 +64,7 @@ source_lib_and_call() {
     "
     [ "$status" -eq 0 ]
     [[ "$output" != *"codex"* ]]
+    [[ "$output" != *"cursor"* ]]
     [[ "$output" != *"gemini-cli"* ]]
 }
 
@@ -143,13 +151,16 @@ source_lib_and_call() {
 # ============================================================================
 
 @test "query-council: --list-available shows CLI providers when binaries present" {
-    if ! command_exists codex && ! command_exists gemini; then
+    if ! command_exists codex && ! command_exists cursor-agent && ! command_exists agent && ! command_exists cursor-agent.ps1 && ! command_exists agent.ps1 && ! command_exists gemini; then
         skip "no CLI providers installed on this machine"
     fi
     run bash "$SCRIPT" --list-available
     [ "$status" -eq 0 ]
     if command_exists codex; then
         [[ "$output" == *"codex"* ]]
+    fi
+    if command_exists cursor-agent || command_exists agent || command_exists cursor-agent.ps1 || command_exists agent.ps1; then
+        [[ "$output" == *"cursor"* ]]
     fi
     if command_exists gemini; then
         [[ "$output" == *"gemini-cli"* ]]
@@ -188,6 +199,11 @@ source_lib_and_call() {
     [[ "$output" != *"Unknown flag"* ]]
 }
 
+@test "query-council: --providers cursor flag is accepted" {
+    run bash "$SCRIPT" --providers=cursor "test prompt" 2>&1
+    [[ "$output" != *"Unknown flag"* ]]
+}
+
 @test "query-council: --providers gemini-cli flag is accepted" {
     run bash "$SCRIPT" --providers=gemini-cli "test prompt" 2>&1
     [[ "$output" != *"Unknown flag"* ]]
@@ -209,6 +225,14 @@ source_lib_and_call() {
     [[ "${COUNCIL_E2E:-}" == "1" ]] || skip "set COUNCIL_E2E=1 to run real CLI calls"
     if ! command_exists gemini; then skip "gemini CLI not installed"; fi
     run "${PROVIDERS_DIR_REAL}/gemini-cli.sh" "Reply with exactly the word: OK"
+    [ "$status" -eq 0 ]
+    [[ "$output" == *"OK"* ]]
+}
+
+@test "cursor.sh: returns response for trivial prompt (E2E)" {
+    [[ "${COUNCIL_E2E:-}" == "1" ]] || skip "set COUNCIL_E2E=1 to run real CLI calls"
+    if ! command_exists cursor-agent && ! command_exists agent && ! command_exists cursor-agent.ps1 && ! command_exists agent.ps1; then skip "Cursor CLI not installed"; fi
+    run "${PROVIDERS_DIR_REAL}/cursor.sh" "Reply with exactly the word: OK"
     [ "$status" -eq 0 ]
     [[ "$output" == *"OK"* ]]
 }

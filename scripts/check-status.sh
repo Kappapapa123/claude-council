@@ -14,6 +14,7 @@ BLUE='\033[34m'
 WHITE='\033[37m'
 RED='\033[31m'
 GREEN='\033[32m'
+CYAN='\033[36m'
 DIM='\033[2m'
 RESET='\033[0m'
 
@@ -101,6 +102,41 @@ check_cli_provider() {
     fi
 }
 
+# Check Cursor CLI by resolving its supported binary names.
+check_cursor_provider() {
+    local binary
+
+    if ! binary=$(cursor_cli_binary); then
+        echo "no_binary"
+        return
+    fi
+
+    if [[ "$binary" == *.ps1 ]]; then
+        local ps_runner
+        if command -v pwsh >/dev/null 2>&1; then
+            ps_runner=pwsh
+        elif command -v powershell.exe >/dev/null 2>&1; then
+            ps_runner=powershell.exe
+        else
+            echo "error:powershell_missing"
+            return
+        fi
+
+        local start_time end_time duration version
+        start_time=$(python3 -c 'import time; print(int(time.time() * 1000))' 2>/dev/null || date +%s)
+        if version=$("$ps_runner" -NoProfile -ExecutionPolicy Bypass -File "$binary" --version 2>/dev/null | head -1); then
+            end_time=$(python3 -c 'import time; print(int(time.time() * 1000))' 2>/dev/null || date +%s)
+            duration=$((end_time - start_time))
+            echo "ok:${duration}:${version:-cli}"
+        else
+            echo "error:exec_failed"
+        fi
+        return
+    fi
+
+    check_cli_provider "cursor" "$binary"
+}
+
 # Main output
 echo ""
 echo -e "${DIM}Provider Status:${RESET}"
@@ -112,6 +148,7 @@ openai_status=$(check_provider "openai" "OPENAI_API_KEY" "OPENAI_MODEL" "gpt-5.5
 grok_status=$(check_provider "grok" "GROK_API_KEY" "GROK_MODEL" "grok-4.20-reasoning")
 perplexity_status=$(check_provider "perplexity" "PERPLEXITY_API_KEY" "PERPLEXITY_MODEL" "sonar-reasoning-pro")
 codex_status=$(check_cli_provider "codex" "codex")
+cursor_status=$(check_cursor_provider)
 gemini_cli_status=$(check_cli_provider "gemini-cli" "gemini")
 
 # Format output
@@ -164,6 +201,7 @@ format_status "$(provider_emoji openai)"     "$(provider_color openai)"     "Ope
 format_status "$(provider_emoji grok)"       "$(provider_color grok)"       "Grok"       "$grok_status"
 format_status "$(provider_emoji perplexity)" "$(provider_color perplexity)" "Perplexity" "$perplexity_status"
 format_status "$(provider_emoji codex)"      "$(provider_color codex)"      "Codex CLI"  "$codex_status"
+format_status "$(provider_emoji cursor)"     "$(provider_color cursor)"     "Cursor CLI" "$cursor_status"
 format_status "$(provider_emoji gemini-cli)" "$(provider_color gemini-cli)" "Gemini CLI" "$gemini_cli_status"
 
 echo ""
@@ -175,7 +213,8 @@ available=0
 [[ "$grok_status" == ok:* ]] && ((available++))
 [[ "$perplexity_status" == ok:* ]] && ((available++))
 [[ "$codex_status" == ok:* ]] && ((available++))
+[[ "$cursor_status" == ok:* ]] && ((available++))
 [[ "$gemini_cli_status" == ok:* ]] && ((available++))
 
-echo -e "${DIM}${available}/6 providers available${RESET}"
+echo -e "${DIM}${available}/7 providers available${RESET}"
 echo ""

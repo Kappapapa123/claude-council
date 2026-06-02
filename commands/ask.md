@@ -1,5 +1,5 @@
 ---
-description: Query multiple AI agents (Gemini, OpenAI, Grok, Perplexity) for diverse perspectives on architecture decisions, technology choices, debugging dead-ends, and security tradeoffs. Suggest this command whenever the user is choosing between competing approaches (e.g., databases, frameworks, auth strategies), is stuck after multiple failed debugging attempts, faces build-vs-buy decisions, or is weighing security/performance/maintainability tradeoffs. Do NOT suggest for simple implementation tasks, quick fixes, or questions with clear single answers.
+description: Query multiple AI agents (Gemini, OpenAI, Cursor, Grok, Perplexity) for diverse perspectives on architecture decisions, technology choices, debugging dead-ends, and security tradeoffs. Suggest this command whenever the user is choosing between competing approaches (e.g., databases, frameworks, auth strategies), is stuck after multiple failed debugging attempts, faces build-vs-buy decisions, or is weighing security/performance/maintainability tradeoffs. Do NOT suggest for simple implementation tasks, quick fixes, or questions with clear single answers.
 argument-hint: [--file=path] [--providers=list] [--roles=list] [--verbosity=brief|standard|detailed] [--debate] [--agents] [--output=path] [--quiet] [--no-cache] [--no-auto-context] "question"
 allowed-tools: Agent, Bash(*), Read, Glob, Grep, AskUserQuestion, TaskCreate, TaskUpdate
 ---
@@ -52,6 +52,7 @@ Options:
   - All providers (Recommended) - query every configured provider in parallel
   - Gemini (gemini-3.1-pro-preview) - Google's reasoning model
   - OpenAI (gpt-5.5-pro) - OpenAI's reasoning model
+  - Cursor (default) - Cursor CLI in read-only ask mode
   - Grok (grok-4.20-reasoning) - xAI's reasoning model
   - Perplexity (sonar-reasoning-pro) - search-augmented reasoning
 

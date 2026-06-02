@@ -4,7 +4,24 @@
 
 # Discover which provider scripts are available to query.
 # API providers are gated on their <NAME>_API_KEY env var; subscription-auth
-# CLI providers (codex, gemini-cli) are gated on their binary being on PATH.
+# CLI providers (codex, gemini-cli, cursor) are gated on their binary being on PATH.
+cursor_cli_binary() {
+    if [[ -n "${CURSOR_CLI_BIN:-}" ]] && command -v "$CURSOR_CLI_BIN" >/dev/null 2>&1; then
+        echo "$CURSOR_CLI_BIN"
+        return 0
+    fi
+
+    local candidate
+    for candidate in cursor-agent agent cursor-agent.ps1 agent.ps1; do
+        if command -v "$candidate" >/dev/null 2>&1; then
+            command -v "$candidate"
+            return 0
+        fi
+    done
+
+    return 1
+}
+
 discover_providers() {
     local available=()
 
@@ -17,6 +34,9 @@ discover_providers() {
         case "$name" in
             codex)
                 command -v codex >/dev/null 2>&1 && is_available=true
+                ;;
+            cursor)
+                cursor_cli_binary >/dev/null 2>&1 && is_available=true
                 ;;
             gemini-cli)
                 command -v gemini >/dev/null 2>&1 && is_available=true
@@ -90,6 +110,7 @@ get_model() {
         grok)       echo "${GROK_MODEL:-grok-4.20-reasoning}" ;;
         perplexity) echo "${PERPLEXITY_MODEL:-sonar-reasoning-pro}" ;;
         codex)      echo "${CODEX_MODEL:-gpt-5.5}" ;;
+        cursor)     echo "${CURSOR_MODEL:-default}" ;;
         gemini-cli) echo "${GEMINI_CLI_MODEL:-gemini-3-flash-preview}" ;;
         *)          echo "unknown" ;;
     esac
@@ -102,6 +123,7 @@ provider_color() {
     case "$1" in
         gemini|gemini-cli) echo -e "${BLUE}" ;;
         openai|codex)      echo -e "${WHITE}" ;;
+        cursor)            echo -e "${CYAN}" ;;
         grok)              echo -e "${RED}" ;;
         perplexity)        echo -e "${GREEN}" ;;
         *)                 echo -e "${CYAN}" ;;
@@ -113,6 +135,7 @@ provider_emoji() {
     case "$1" in
         gemini|gemini-cli) echo "🟦" ;;
         openai|codex)      echo "🔳" ;;
+        cursor)            echo "🟪" ;;
         grok)              echo "🟥" ;;
         perplexity)        echo "🟩" ;;
         *)                 echo "⬛" ;;

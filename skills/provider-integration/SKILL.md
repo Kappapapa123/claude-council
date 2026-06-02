@@ -16,21 +16,24 @@ Each provider is a shell script in `scripts/providers/` that:
 
 1. Create `scripts/providers/{name}.sh` (see `api-patterns.md` for templates)
 2. `chmod +x scripts/providers/{name}.sh`
-3. Set `{NAME}_API_KEY` environment variable
+3. Gate API providers on `{NAME}_API_KEY` or CLI providers on their binary being on `PATH`
 4. Test: `./scripts/providers/{name}.sh "Hello"`
 
 ## Current Providers
 
-| Provider | API Key Variable | Default Model |
-|----------|------------------|---------------|
+| Provider | Auth / Availability | Default Model |
+|----------|---------------------|---------------|
 | Gemini | `GEMINI_API_KEY` | gemini-3.1-pro-preview |
 | OpenAI | `OPENAI_API_KEY` | gpt-5.5-pro |
 | Grok | `XAI_API_KEY` (or `GROK_API_KEY`) | grok-4.20-reasoning |
 | Perplexity | `PERPLEXITY_API_KEY` | sonar-reasoning-pro |
+| Codex CLI | `codex` binary on `PATH` | gpt-5.5 |
+| Cursor CLI | `cursor-agent`, `agent`, `cursor-agent.ps1`, or `agent.ps1` binary on `PATH` | Cursor CLI default (`CURSOR_MODEL` optional) |
+| Gemini CLI | `gemini` binary on `PATH` | gemini-3-flash-preview |
 
 ## Troubleshooting
 
-- **Not discovered**: Check API key is set and script is executable
+- **Not discovered**: Check API key is set for API providers, CLI binary is on `PATH` for CLI providers, and script is executable
 - **API errors**: Verify key, check rate limits, confirm model name
 - **Parse fails**: Add `echo "$RESPONSE"` to debug, check response format
 

@@ -4,6 +4,20 @@ All notable changes to claude-council are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres
 to a `YYYY.M.BUILD` versioning scheme where `BUILD` resets each month.
 
+## 2026.5.4
+
+### Features
+
+- **Cursor CLI provider.** Added `scripts/providers/cursor.sh`, discovered
+  when `cursor-agent` or `agent` is on `PATH`. Cursor runs in headless
+  read-only ask mode so council queries get an advisory response without
+  modifying the caller's working tree.
+
+### Docs
+
+- Updated provider integration docs, README, and architecture references for
+  the new Cursor CLI provider and `CURSOR_MODEL` / `CURSOR_CLI_BIN` settings.
+
 ## 2026.5.3
 
 ### Fixes

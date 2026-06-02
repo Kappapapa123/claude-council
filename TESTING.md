@@ -41,7 +41,7 @@ bats --verbose-run tests/cache.bats
 | File | Tests | Coverage |
 |------|-------|----------|
 | `cache.bats` | 17 tests | cache_key, cache_get/set, cache_valid, TTL, clear |
-| `cli-providers.bats` | 18 tests | codex/gemini-cli discovery, CLI-prefers-API policy, --list-available / --list-default, flag parsing, gated E2E |
+| `cli-providers.bats` | 21 tests | codex/cursor/gemini-cli discovery, CLI-prefers-API policy, --list-available / --list-default, flag parsing, gated E2E |
 | `display.bats` | 17 tests | tmux/iTerm2 detection, wrapper no-op behavior, manifest writes, pane gating |
 | `keys.bats` | 7 tests | XAI_API_KEY ↔ GROK_API_KEY resolution, precedence, silent-conflict policy |
 | `roles.bats` | 37 tests | presets, validation, prompt injection, assignment |
@@ -168,26 +168,26 @@ echo '{"metadata":{"quiet_mode":true},"round1":{"gemini":{"status":"success","re
 
 ---
 
-### 2b. CLI Providers (codex / gemini-cli)
+### 2b. CLI Providers (codex / cursor / gemini-cli)
 
 **Test A**: CLI providers explicitly
 ```bash
-/claude-council:ask --providers=codex,gemini-cli "What is the most common cause of a SIGSEGV in C?"
+/claude-council:ask --providers=codex,cursor,gemini-cli "What is the most common cause of a SIGSEGV in C?"
 ```
 
 **Expected**:
-- [ ] Only queries Codex CLI and Gemini CLI (no API calls made)
-- [ ] Header banners show real model names (e.g. `gpt-5.5`, `gemini-3-flash-preview`)
-- [ ] Codex banner uses OpenAI's white square (🔳); Gemini-cli uses Gemini's blue square (🟦)
+- [ ] Only queries Codex CLI, Cursor CLI, and Gemini CLI (no API calls made)
+- [ ] Header banners show real model names (e.g. `gpt-5.5`, `default`, `gemini-3-flash-preview`)
+- [ ] Codex banner uses OpenAI's white square (🔳); Cursor uses purple square (🟪); Gemini-cli uses Gemini's blue square (🟦)
 
 **Test B**: Default flow with CLI shadowing
 ```bash
-# With BOTH GEMINI_API_KEY/OPENAI_API_KEY set AND codex/gemini binaries installed:
+# With BOTH GEMINI_API_KEY/OPENAI_API_KEY set AND codex/cursor/gemini binaries installed:
 /claude-council:ask "Should I use UUID or BIGINT for primary keys?"
 ```
 
 **Expected**:
-- [ ] Discovery finds 6 providers but only 4 are queried (codex, gemini-cli, grok, perplexity)
+- [ ] Discovery finds 7 providers but only 5 are queried (codex, cursor, gemini-cli, grok, perplexity)
 - [ ] No `openai` or `gemini` (API) entry in the output — they were shadowed
 - [ ] To force the API instead, use `--providers=openai,gemini` explicitly
 
@@ -406,7 +406,7 @@ rm combined-test.md
 ### No API Keys and no CLI agents
 ```bash
 unset GEMINI_API_KEY OPENAI_API_KEY GROK_API_KEY XAI_API_KEY PERPLEXITY_API_KEY
-# Strip /opt/homebrew/bin and ~/.nvm from PATH so codex/gemini aren't discovered
+# Strip /opt/homebrew/bin and ~/.nvm from PATH so codex/cursor/gemini aren't discovered
 bash scripts/query-council.sh "Test question" 2>&1
 ```
 **Expected**: `Error: No providers configured.` followed by a hint to set an
