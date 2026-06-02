@@ -1,0 +1,19 @@
+{
+  "name": "kappapapa-plugins",
+  "owner": {
+    "name": "Kappapapa123"
+  },
+  "metadata": {
+    "description": "Personal fork of hex/claude-council with an added Cursor CLI provider"
+  },
+  "plugins": [
+    {
+      "name": "claude-council",
+      "source": "./",
+      "description": "Consult multiple AI coding agents (Gemini, OpenAI, Grok, Perplexity, plus codex, cursor, and gemini CLIs when installed) for diverse perspectives on coding problems",
+      "homepage": "https://github.com/Kappapapa123/claude-council",
+      "repository": "https://github.com/Kappapapa123/claude-council",
+      "license": "MIT"
+    }
+  ]
+}
